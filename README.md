@@ -11,7 +11,8 @@
 
 <p align="center">
   <a href="https://github.com/JImmyB0nes/TILageMonitor/releases/latest"><img src="https://img.shields.io/github/v/release/JImmyB0nes/TILageMonitor?style=flat&label=Download&logo=github" alt="Latest release"></a>
-  <a href="https://github.com/JImmyB0nes/TILageMonitor/releases/latest"><img src="https://img.shields.io/github/downloads/JImmyB0nes/TILageMonitor/total?style=flat&label=Downloads" alt="Downloads"></a>
+  <a href="https://github.com/JImmyB0nes/TILageMonitor/releases/latest"><img src="https://img.shields.io/github/downloads/JImmyB0nes/TILageMonitor/total?label=release%20downloads&labelColor=555&color=%2384b91e" alt="Downloads"></a>
+  <img src="https://komarev.com/ghpvc/?username=JImmyB0nes&repo=TILageMonitor&label=README%20views&color=007ec6&style=flat" alt="README views">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat&logo=windows&logoColor=white" alt="Windows 10 | 11">
   <img src="https://img.shields.io/badge/.NET-10-512BD4?style=flat&logo=dotnet&logoColor=white" alt=".NET 10">
   <img src="https://img.shields.io/badge/Lizenz-MIT-green?style=flat" alt="MIT">
