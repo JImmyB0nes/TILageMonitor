@@ -222,7 +222,15 @@ public static class HomeAssistantStates
         var slug = sb.ToString().Trim('_');
         if (slug.Length > 40)
             slug = slug[..40].TrimEnd('_');
-        return slug.Length == 0 ? "konnektor" : slug;
+        if (slug.Length > 0)
+            return slug;
+        // Name ohne lateinische Buchstaben (z. B. kyrillisch): ein stabiles Kuerzel aus dem
+        // Namen selbst, damit zwei solche Praxen nicht beide "konnektor" heissen.
+        var trimmed = (name ?? "").Trim();
+        if (trimmed.Length == 0)
+            return "konnektor";
+        var hash = System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(trimmed));
+        return "konnektor_" + Convert.ToHexString(hash, 0, 3).ToLowerInvariant();
     }
 
     private static string CardSuffix(ConnectorCard card)
@@ -538,7 +546,9 @@ public static class HomeAssistantMqtt
                 _cleanupPending = true;
             }
 
-            var expireAfter = Math.Max(900, settings.PollMinutes * 60 * 3);
+            // Mit stehenden Live-Abos pollt die App doppelt so selten (ConnectorMonitor.LoopAsync) –
+            // die Ablaufzeit muss mehrere solcher Intervalle ueberstehen.
+            var expireAfter = Math.Max(1800, settings.PollMinutes * 60 * 5);
             var entities = HomeAssistantStates.Build(input);
             var current = new HashSet<string>(StringComparer.Ordinal);
             foreach (var entity in entities)

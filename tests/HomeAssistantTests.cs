@@ -35,6 +35,10 @@ public class HomeAssistantTests
         Assert.Equal("praxis_dr_mueller", HomeAssistantStates.Slug("Praxis Dr. Müller"));
         Assert.Equal("konnektor", HomeAssistantStates.Slug("  "));
         Assert.Equal("sportorthopaedie_karlsruhe", HomeAssistantStates.Slug("Sportorthopädie  Karlsruhe!"));
+        // Ohne lateinische Buchstaben: stabil und je Name verschieden, nicht fuer alle "konnektor".
+        Assert.StartsWith("konnektor_", HomeAssistantStates.Slug("Клиника"), StringComparison.Ordinal);
+        Assert.Equal(HomeAssistantStates.Slug("Клиника"), HomeAssistantStates.Slug("Клиника"));
+        Assert.NotEqual(HomeAssistantStates.Slug("Клиника"), HomeAssistantStates.Slug("Больница"));
     }
 
     [Fact]
