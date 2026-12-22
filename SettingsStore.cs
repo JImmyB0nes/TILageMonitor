@@ -134,24 +134,64 @@ public static class SettingsStore
 
     public static bool Exists => File.Exists(SettingsPath);
 
+    /// <summary>
+    /// True, wenn eine vorhandene Einstellungsdatei nicht gelesen werden konnte (gesperrt).
+    /// Dann wird nicht gespeichert – sonst ueberschriebe der naechste Save die echten
+    /// Einstellungen (Konnektor-Zugang, Home Assistant) mit Standardwerten.
+    /// </summary>
+    private static bool _saveBlocked;
+
     public static AppSettings Load()
     {
+        if (!File.Exists(SettingsPath))
+            return Defaults();
+
+        string? json = null;
+        for (var attempt = 0; attempt < 5 && json is null; attempt++)
+        {
+            try
+            {
+                json = File.ReadAllText(SettingsPath);
+            }
+            catch (IOException)
+            {
+                // Kurz gesperrt (Virenscanner, Sicherung) – nicht gleich aufgeben.
+                Thread.Sleep(200);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                break;
+            }
+        }
+
+        if (json is null)
+        {
+            _saveBlocked = true;
+            return Defaults();
+        }
+
         try
         {
-            if (!File.Exists(SettingsPath))
-            {
-                var defaults = new AppSettings();
-                defaults.EnsureNotifyDefaults();
-                return defaults;
-            }
-
-            var json = File.ReadAllText(SettingsPath);
-            var settings = JsonSerializer.Deserialize<AppSettings>(json, JsonOptions)
-                           ?? new AppSettings();
+            var settings = JsonSerializer.Deserialize<AppSettings>(json, JsonOptions) ?? new AppSettings();
             settings.EnsureNotifyDefaults();
             return settings;
         }
-        catch
+        catch (JsonException)
+        {
+            // Beschaedigt: die Datei zur Seite legen, damit nichts unwiederbringlich verloren
+            // geht, und mit Standardwerten weitermachen.
+            try
+            {
+                File.Copy(SettingsPath, SettingsPath + $".defekt-{DateTime.Now:yyyyMMdd-HHmmss}", overwrite: true);
+            }
+            catch
+            {
+                _saveBlocked = true; // ohne Sicherung lieber nicht ueberschreiben
+            }
+            return Defaults();
+        }
+
+        static AppSettings Defaults()
         {
             var defaults = new AppSettings();
             defaults.EnsureNotifyDefaults();
@@ -161,6 +201,8 @@ public static class SettingsStore
 
     public static void Save(AppSettings settings)
     {
+        if (_saveBlocked)
+            return;
         try
         {
             settings.EnsureNotifyDefaults();

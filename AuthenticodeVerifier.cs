@@ -16,7 +16,12 @@ public static class AuthenticodeVerifier
     {
         try
         {
-            using var certificate = new X509Certificate2(X509Certificate.CreateFromSignedFile(path));
+            // CreateFromSignedFile hat keinen Ersatz in X509CertificateLoader (liest die Signatur
+            // aus einer PE-Datei, nicht ein Zertifikat) – Warnung hier bewusst unterdrueckt.
+#pragma warning disable SYSLIB0057
+            using var signer = X509Certificate.CreateFromSignedFile(path);
+            using var certificate = new X509Certificate2(signer);
+#pragma warning restore SYSLIB0057
             var trustResult = VerifyWindowsTrust(path);
             if (trustResult != 0)
             {
