@@ -1,29 +1,29 @@
 # Code signing policy
 
-TI-Lage Monitor wird als Open-Source-Projekt aus diesem öffentlichen Repository veröffentlicht:
+TI-Lage Monitor is published as an open source project from this public repository:
 
 - Repository: https://github.com/JImmyB0nes/TILageMonitor
 - Releases: https://github.com/JImmyB0nes/TILageMonitor/releases
-- Lizenz: MIT
+- License: MIT
 
-## Signatur
+## Signature
 
 Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
 
-Signiert werden ausschließlich Windows-Installer, die aus dem Quellcode dieses Repositorys und dem versionierten Release-Workflow gebaut wurden. Jede veröffentlichte Version wird vor der Signierung durch den Release-Prozess geprüft und anschließend manuell zur Signierung freigegeben.
+Only Windows installers built from the source code of this repository with the versioned release workflow are signed. Every published version is checked by the release process before signing and then approved for signing manually.
 
-## Rollen
+## Roles
 
-- Committer und Maintainer: Randy Carter (JImmyB0nes)
-- Reviewer: Änderungen von Dritten werden über GitHub-Pull-Requests geprüft.
-- Approver: Randy Carter (JImmyB0nes) gibt veröffentlichte Installer zur Signierung frei.
+- Committer and maintainer: Randy Carter (JImmyB0nes)
+- Reviewer: changes by third parties are reviewed through GitHub pull requests.
+- Approver: Randy Carter (JImmyB0nes) approves published installers for signing.
 
-Für den GitHub-Account und SignPath ist aktivierte Mehrfaktor-Authentifizierung vorgesehen.
+Multi-factor authentication is intended for the GitHub account and SignPath.
 
-## Datenschutz
+## Privacy
 
-TI-Lage Monitor überträgt keine personenbezogenen Daten an andere Systeme, außer wenn dies ausdrücklich durch den Benutzer angefordert wird. Die Anwendung ruft ausschließlich die für die TI-Statusanzeige erforderlichen öffentlichen API-Daten ab. Lokale Einstellungen und Verlaufsdaten verbleiben auf dem Gerät.
+TI-Lage Monitor does not transfer personal data to other systems unless the user explicitly requests it. The application only retrieves the public API data needed to display the TI status. Local settings and history stay on the device.
 
-## Deinstallation
+## Uninstall
 
-Der Windows-Installer enthält eine reguläre Deinstallation über die Windows-Einstellungen beziehungsweise die Liste der installierten Apps.
+The Windows installer includes a regular uninstaller, available in the Windows settings or the list of installed apps.

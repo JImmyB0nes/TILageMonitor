@@ -1,28 +1,28 @@
-# Code Signing für Releases
+# Code signing for releases
 
-Ohne ein gültiges Authenticode-Zertifikat zeigt Windows für einen unbekannten Herausgeber gegebenenfalls SmartScreen an. Das Repository enthält absichtlich weder Zertifikate noch private Schlüssel.
+Without a valid Authenticode certificate, Windows may show SmartScreen for an unknown publisher. This repository deliberately contains neither certificates nor private keys.
 
-## Einmalig in GitHub einrichten
+## One-time setup on GitHub
 
-1. Ein echtes Code-Signing-Zertifikat als PFX besorgen (z. B. von DigiCert, Sectigo oder GlobalSign).
-2. Die PFX-Datei lokal in Base64 umwandeln:
+1. Get a real code signing certificate as a PFX file (for example from DigiCert, Sectigo or GlobalSign).
+2. Convert the PFX file to Base64 locally:
 
    ```powershell
-   [Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\Pfad\TILageMonitor.pfx")) |
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\Path\TILageMonitor.pfx")) |
      Set-Clipboard
    ```
 
-3. Unter **Repository → Settings → Secrets and variables → Actions** diese Secrets anlegen:
+3. Create these secrets under **Repository → Settings → Secrets and variables → Actions**:
 
-   - `WINDOWS_CERTIFICATE_BASE64` – der Base64-Inhalt der PFX
-   - `WINDOWS_CERTIFICATE_PASSWORD` – das PFX-Passwort
+   - `WINDOWS_CERTIFICATE_BASE64`: the Base64 content of the PFX
+   - `WINDOWS_CERTIFICATE_PASSWORD`: the PFX password
 
-Danach signiert der Release-Workflow den Installer, prüft die Signatur mit `signtool verify /pa` und erstellt erst anschließend die SHA-256-Prüfsumme.
+The release workflow then signs the installer, checks the signature with `signtool verify /pa` and only afterwards creates the SHA-256 checksum.
 
-## Verhalten ohne Zertifikat
+## Without a certificate
 
-Der Workflow bleibt funktionsfähig und erzeugt weiterhin einen Installer mit Prüfsumme, veröffentlicht ihn aber unsigniert. Die Update-Funktion akzeptiert ausschließlich die signierte Prüfsumme der Release-Datei. Für eine echte Herausgeber-Identität und SmartScreen-Reputation muss das oben beschriebene Zertifikat hinterlegt werden.
+The workflow still works and still produces an installer with a checksum, but publishes it unsigned. The update function accepts only the signed checksum of the release file. A real publisher identity and SmartScreen reputation require the certificate described above.
 
-## Update-Prüfung
+## Update check
 
-Jedes Update wird per SHA-256-Prüfsumme verifiziert. Wenn der Installer Authenticode-signiert ist, prüft die App zusätzlich, ob das Zertifikat lesbar und zeitlich gültig ist. Unsigned Installer bleiben aus Kompatibilitätsgründen zulässig; die Prüfsumme bleibt dann der primäre Integritätsschutz.
+Every update is verified with its SHA-256 checksum. If the installer is signed with Authenticode, the app also checks that the certificate is readable and within its validity period. Unsigned installers remain allowed for compatibility; the checksum is then the primary integrity protection.
